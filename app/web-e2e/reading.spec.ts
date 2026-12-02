@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+
+test("reads a Git-published Markdown note through Workers static assets", async ({ page, request }) => {
+  const requested: string[] = [];
+  page.on("request", (event) => requested.push(event.url()));
+  await page.goto("/");
+  const title = "三个口袋里的钱如何流动";
+  await expect(page.getByRole("heading", { name: "知识库", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  expect(requested.filter((url) => url.includes("/content/"))).toEqual(["http://127.0.0.1:8787/content/index.json"]);
+  await page.getByRole("searchbox").fill("财政");
+  await page.getByRole("link", { name: title }).click();
+  await expect(page).toHaveURL(/#\/items\/three-pockets\/report$/);
+  const frame = page.frameLocator("iframe");
+  await expect(frame.getByRole("heading", { name: title })).toBeVisible();
+  await expect(frame.getByRole("table")).toBeVisible();
+  await page.getByRole("button", { name: "目录" }).click();
+  await expect(page.getByRole("menuitem", { name: /存量与流量/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "目录" })).toBeFocused();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "MD", exact: true }).click();
+  expect((await download).suggestedFilename()).toBe("summary.md");
+  await page.reload();
+  await expect(frame.getByRole("heading", { name: title })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue("财政");
+  await page.goForward();
+  await expect(frame.getByRole("heading", { name: title })).toBeVisible();
+  expect(requested.every((value) => value.startsWith("http://127.0.0.1:8787/") && !value.includes("/api/"))).toBe(true);
+  expect((await request.get("/content/three-pockets/absent.json")).status()).toBe(404);
+  expect(await (await request.get("/llms.txt")).text()).toContain("/content/index.json");
+});

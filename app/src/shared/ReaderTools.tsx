@@ -30,9 +30,10 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
 export const useZoom = () => useContext(ZoomContext);
 
 /** A− 100% A+, plus Ctrl+= / Ctrl+- / Ctrl+0 while a reader is open. */
-export function ZoomControls() {
+export function ZoomControls({ shortcuts = true }: { shortcuts?: boolean } = {}) {
   const { zoom, setZoom } = useZoom();
   useEffect(() => {
+    if (!shortcuts) return;
     const onKey = (event: KeyboardEvent) => {
       if (!event.ctrlKey || event.altKey) return;
       const direction = event.key === "=" || event.key === "+" ? 1 : event.key === "-" ? -1 : event.key === "0" ? 0 : null;

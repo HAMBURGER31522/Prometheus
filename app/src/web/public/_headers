@@ -1,0 +1,7 @@
+/content/*
+  Content-Security-Policy: sandbox allow-popups; default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/llms.txt
+  Cache-Control: public, max-age=0, must-revalidate

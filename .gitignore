@@ -20,6 +20,8 @@ build/
 # Node / frontend
 node_modules/
 app/dist/
+app/dist-web/
+app/.wrangler/
 app/test-results/
 app/playwright-report/
 
