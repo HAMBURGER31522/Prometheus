@@ -63,11 +63,12 @@
 .web-subtitles .subtitle-time { color: var(--accent); white-space: nowrap; }
 .web-subtitles a.subtitle-time { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; align-content: center; min-height: 44px; }
 .web-subtitles .subtitle-text { overflow-wrap: anywhere; white-space: pre-line; }
-.web-word { all: unset; cursor: pointer; display: inline; }
+.web-word { all: unset; cursor: pointer; display: inline; -webkit-tap-highlight-color: var(--accent-wash); }
 .web-word:hover, .web-word:focus-visible { background: var(--accent-wash); }
 .web-word:focus-visible { outline: 2px solid var(--accent); }
-.web-lookup { width: min(304px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto; }
+.lookup.web-lookup { width: min(304px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto; }
 .web-lookup .lookup-head { width: 100%; justify-content: space-between; }
+.web-lookup .lookup-head button { min-width: 44px; }
 .web-lookup .btn { color: var(--ink-2); text-decoration: none; min-height: 44px; cursor: pointer; }
 .web-sub-toggle .switch { width: 34px; }
 .web-sub-toggle .switch[data-checked="true"] { background: var(--accent); }

@@ -105,6 +105,10 @@ test("touch lookup and 1,000 virtual subtitle rows at narrow and tablet widths",
     const lookup = page.getByRole("dialog", { name: "查词" });
     await expect(lookup).toBeVisible();
     await expect(lookup.getByRole("link").first()).toHaveAttribute("href", /^https:\/\//);
+    await expect.poll(async () => {
+      const bounds = await lookup.boundingBox();
+      return Boolean(bounds && bounds.x >= 7 && bounds.x + bounds.width <= 383);
+    }).toBe(true);
     await lookup.getByRole("button", { name: "关闭查词" }).tap();
     await expect(word).toBeFocused();
     await expect(lookup).toHaveCount(0);

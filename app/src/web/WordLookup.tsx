@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { DICTIONARIES } from "../features/subtitle/words";
 
 export function useWordLookup() {
-  const [target, setTarget] = useState<{ word: string; trigger: HTMLElement } | null>(null);
+  const [target, setTarget] = useState<{ word: string; trigger: HTMLElement; pinned?: boolean } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   const [position, setPosition] = useState({ left: 0, top: 0 });
@@ -19,7 +19,8 @@ export function useWordLookup() {
   useLayoutEffect(() => {
     if (!target || !box.current) return;
     const rect = target.trigger.getBoundingClientRect();
-    const { width, height } = box.current.getBoundingClientRect();
+    // The opening transition scales the popup without changing the space it needs.
+    const { offsetWidth: width, offsetHeight: height } = box.current;
     const left = Math.max(8, Math.min(rect.left, innerWidth - width - 8));
     const top = rect.bottom + height + 16 > innerHeight ? Math.max(8, rect.top - height - 8) : rect.bottom + 8;
     setPosition({ left, top });
@@ -43,20 +44,21 @@ export function useWordLookup() {
   }, [target]);
 
   const onLeave = () => {
+    if (target?.pinned || !matchMedia("(hover: hover)").matches) return;
     stopTimer();
     timer.current = window.setTimeout(() => setTarget(null), 250);
   };
   const word = (token: string, text: string, key: number) =>
     <button className="word web-word" key={key} type="button" aria-haspopup="dialog"
       onMouseEnter={(event: MouseEvent<HTMLElement>) => {
-        if (!matchMedia("(hover: hover)").matches) return;
+        if (target?.pinned || !matchMedia("(hover: hover)").matches) return;
         const trigger = event.currentTarget;
         stopTimer();
         timer.current = window.setTimeout(() => setTarget({ word: token, trigger }), 300);
       }} onMouseLeave={onLeave}
       onClick={(event) => {
         stopTimer();
-        setTarget({ word: token, trigger: event.currentTarget });
+        setTarget({ word: token, trigger: event.currentTarget, pinned: true });
         const keyboard = event.detail === 0;
         if (keyboard) requestAnimationFrame(() => box.current?.querySelector("a")?.focus());
       }}>{text}</button>;

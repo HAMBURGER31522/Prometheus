@@ -145,7 +145,19 @@ test("uses pinch on the map and touch scrolling on the reading surface", async (
     }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await expect.poll(() => frame.locator("html").evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
+  } finally {
+    await page.close();
+  }
+});
+
+test("copies the article link on a phone", async ({ browser }) => {
+  const page = await browser.newPage({ baseURL: "http://127.0.0.1:8787", viewport: { width: 390, height: 844 },
+    isMobile: true, hasTouch: true });
+  try {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto(`${item}/report?t=42`);
+    await expect(page.frameLocator("iframe").getByRole("heading", { name: title })).toBeVisible();
+    await page.bringToFront();
     await page.getByRole("button", { name: "复制链接" }).tap();
     await expect(page.getByRole("status")).toHaveText("已复制");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
