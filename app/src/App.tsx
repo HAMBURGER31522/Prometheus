@@ -1,6 +1,6 @@
 // Shell (PLAN 15.4.5): the capsule in its own column, pages beside it, page changes
 // animated with React's <ViewTransition>.
-import { ViewTransition, useCallback, useEffect, useState } from "react";
+import { ViewTransition, useCallback, useEffect, useLayoutEffect, useState } from "react";
 
 import { ConsolePage } from "./features/console/ConsolePage";
 import { MindmapView } from "./features/mindmap/MindmapView";
@@ -47,7 +47,7 @@ function Shell() {
     });
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === "b") {
         event.preventDefault();

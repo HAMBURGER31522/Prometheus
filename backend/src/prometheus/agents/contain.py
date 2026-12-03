@@ -27,7 +27,7 @@ class ContainError(RuntimeError):
 
 
 def prefix(writable, *, temp) -> list:
-    """What to put before a command so that it runs contained, writable only in `writable` and `temp`."""
+    """Windows file containment, or a Linux launch under the author account with a private temp dir."""
     parts = [sys.executable, "-m", "prometheus.agents.contain"]
     for folder in writable:
         parts += ["--writable", str(folder)]
@@ -200,6 +200,9 @@ def main(argv: list) -> int:
     options, command = argv[:separator], argv[separator + 1:]
     writable = [options[i + 1] for i, part in enumerate(options) if part == "--writable"]
     temp = options[options.index("--temp") + 1]
+    if sys.platform == "linux":
+        Path(temp).mkdir(parents=True, exist_ok=True)
+        os.execvpe(command[0], command, {**os.environ, "TMPDIR": temp})
     _declare()
     user = _user_sid()
     for folder in [*writable, temp]:

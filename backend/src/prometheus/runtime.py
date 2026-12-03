@@ -9,6 +9,7 @@ self-contained.
 
 import os
 import shutil
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,6 +53,15 @@ def _from_bundle(root: Path) -> Runtime:
 
 
 def _from_toolchain(env) -> Runtime:
+    if sys.platform == "linux":
+        path = env.get("PATH")
+        node = env.get("PROMETHEUS_NODE") or shutil.which("node", path=path)
+        pi = env.get("PROMETHEUS_PI_CLI") or shutil.which("pi", path=path)
+        ffmpeg_dir = env.get("PROMETHEUS_FFMPEG")
+        ffmpeg = str(Path(ffmpeg_dir) / "ffmpeg") if ffmpeg_dir else shutil.which("ffmpeg", path=path)
+        ffprobe = str(Path(ffmpeg_dir) / "ffprobe") if ffmpeg_dir else shutil.which("ffprobe", path=path)
+        return Runtime(Path(node) if node else None, Path(pi).resolve() if pi else None,
+                       Path(ffmpeg) if ffmpeg else None, Path(ffprobe) if ffprobe else None)
     node = env.get("PROMETHEUS_NODE")
     pi_cli = env.get("PROMETHEUS_PI_CLI")
     if not pi_cli and env.get("PROMETHEUS_PI"):
@@ -81,7 +91,9 @@ def resolve(runtime_dir, env=None) -> Runtime:
         if getattr(found, name) is None or not getattr(found, name).is_file()
     ]
     if missing:
-        raise RuntimeConfigError(f"找不到运行时组件：{', '.join(missing)}。请重新安装 Prometheus。")
+        help_text = ("请检查 PATH 中的 Node、Pi、ffmpeg 和 ffprobe。"
+                     if sys.platform == "linux" and not runtime_dir else "请重新安装 Prometheus。")
+        raise RuntimeConfigError(f"找不到运行时组件：{', '.join(missing)}。{help_text}")
     return found
 
 

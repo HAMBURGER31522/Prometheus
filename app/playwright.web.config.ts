@@ -8,7 +8,7 @@ export default defineConfig({
     channel: process.env.PROMETHEUS_BROWSER_CHANNEL || undefined,
   },
   webServer: {
-    command: "npm run build:web && npm run preview:web -- --port 8787",
+    command: "npm run build:web && node scripts/prepare-web-e2e.mjs && npm run preview:web -- --port 8787 --assets .wrangler/web-e2e-dist",
     url: "http://127.0.0.1:8787/content/index.json",
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,

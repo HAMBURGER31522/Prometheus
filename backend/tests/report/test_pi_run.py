@@ -36,7 +36,8 @@ def test_the_command_has_vendors_flags_our_tools_and_no_report_html_promise(tmp_
     for flag in ("--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes", "--no-context-files",
                  "--offline"):
         assert flag in command
-    assert command[command.index("--tools") + 1] == "read,write,edit,powershell"
+    shell = "powershell" if sys.platform == "win32" else "bash"
+    assert command[command.index("--tools") + 1] == f"read,write,edit,{shell}"
     assert command[command.index("--skill") + 1] == str(tmp_path / "SKILL.md")
     assert command[command.index("--session-dir") + 1] == str(tmp_path / "sessions")
     assert command[command.index("--thinking") + 1] == "medium"

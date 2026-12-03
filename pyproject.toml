@@ -1,7 +1,7 @@
 [project]
 name = "prometheus"
 version = "0.1.0"
-description = "Prometheus - video deep-read reports, mindmaps and subtitles on Windows"
+description = "Prometheus - video deep-read reports, mindmaps and subtitles"
 requires-python = "==3.12.*"
 dependencies = [
     "prometheus-backend",
@@ -11,8 +11,8 @@ dependencies = [
 members = ["backend", "vendor/video-report-agent"]
 
 [tool.uv]
-# Windows-only project: keep macOS-only packages (e.g. VRA's mlx extra) out of the lockfile.
-environments = ["sys_platform == 'win32'"]
+# The Windows desktop and the x86_64 Linux author toolchain.
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]
 # funasr-onnx 0.4.3 (D-39) pins numpy<=1.26.4 and pulls librosa/scipy, which it only needs
 # to read audio files by path; Prometheus always passes arrays. Lift the pin, drop the two.
 override-dependencies = [

@@ -1,0 +1,34 @@
+{
+  "title": "三个口袋里的钱如何流动",
+  "root": {
+    "type": "root",
+    "label": "三个口袋里的钱",
+    "summary": "用交易的两面把三类账本连起来。",
+    "children": [
+      {
+        "type": "theme",
+        "label": "沿支出读账",
+        "summary": "同一个事件在两方账本里留下两条记录。",
+        "children": [
+          {"type": "leaf", "label": "工资、消费、税费", "time": 8, "summary": "谁付出，谁收到", "detail": "工资把钱从企业转到家庭，消费把钱转回企业。沿着付款方和收款方找记录，就能把一笔钱的流向解释清楚。", "children": []}
+        ]
+      },
+      {
+        "type": "theme",
+        "label": "时点与期间",
+        "summary": "先约定哪个时点或哪段期间。",
+        "children": [
+          {"type": "leaf", "label": "存量与流量", "time": 42, "summary": "余额只能在时点比较", "detail": "期末余额由期初余额和期间内的净流入决定。同一天比较余额，同一期间比较进出，才是在回答同一种问题。", "children": []}
+        ]
+      },
+      {
+        "type": "theme",
+        "label": "动手记一笔",
+        "summary": "用一顿午餐练习双边记录。",
+        "children": [
+          {"type": "leaf", "label": "30 元的午餐", "time": 68, "summary": "家庭消费，餐馆销售", "detail": "家庭的消费支出增加 30 元，餐馆的销售收入增加 30 元。把观察范围拉到整个月，再看哪类交易出现最多。", "children": []}
+        ]
+      }
+    ]
+  }
+}

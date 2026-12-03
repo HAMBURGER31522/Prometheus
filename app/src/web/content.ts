@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export const views = { report: "精读", mindmap: "导图", subtitles: "字幕" } as const;
 export type View = keyof typeof views;
-export type Resource = View | "markdown" | "coverage" | "outline" | "raw" | "srt" | "txt" | "rawSrt" | "rawTxt";
+export type Resource = View | "markdown" | "coverage" | "outline" | "outlineHtml" | "raw" | "srt" | "txt" | "rawSrt" | "rawTxt";
 
 export interface Note {
   id: string;

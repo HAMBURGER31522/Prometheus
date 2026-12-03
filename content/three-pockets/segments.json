@@ -1,0 +1,12 @@
+[
+  {"start": 0, "end": 8, "text": "A payment leaves one account and arrives in another. Start by asking whose account changes.", "zh": "一笔钱离开一个账户，又进入另一个账户。先问谁的账户发生了变化。"},
+  {"start": 8, "end": 17, "text": "When a shop pays wages, the business account goes down and the household account goes up.", "zh": "小店发工资时，企业账户减少，家庭账户增加。"},
+  {"start": 17, "end": 25, "text": "If the worker buys lunch, some of that money passes to a different business.", "zh": "员工用一部分收入买午餐，钱转入另一家企业。"},
+  {"start": 25, "end": 34, "text": "Taxes move money into the public account. Spending on public services sends money out again.", "zh": "税费把钱转入公共部门的账户，公共服务支出又把钱付出去。"},
+  {"start": 34, "end": 42, "text": "Each of these transactions is an expense on one ledger and income on another.", "zh": "这些交易在一方账本里是支出，在另一方账本里是收入。"},
+  {"start": 42, "end": 51, "text": "A balance is measured at a point in time. Inflows and outflows are measured over a period.", "zh": "余额要在一个时点量。流入和流出要在一个期间量。"},
+  {"start": 51, "end": 60, "text": "To compare two businesses, compare cash balances on the same date, then receipts over the same month.", "zh": "比较两家店时，先比同一天的现金余额，再比同一个月的收款。"},
+  {"start": 60, "end": 68, "text": "Closing balance is opening balance plus inflows minus outflows.", "zh": "期末余额等于期初余额加流入、减流出。"},
+  {"start": 68, "end": 79, "text": "Try it with a thirty-yuan lunch. On the household ledger it is consumption. On the restaurant ledger it is a sale.", "zh": "拿三十元的午餐试一下。家庭记消费，餐馆记销售。"},
+  {"start": 79, "end": 88, "text": "Record both sides and the period. Then look for the transactions that show up most often.", "zh": "把交易双方和记账期间一起写下来，再看哪类交易最常出现。"}
+]

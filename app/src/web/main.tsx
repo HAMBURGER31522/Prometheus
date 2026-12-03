@@ -15,6 +15,8 @@ import { Library } from "./Library";
 import { LoadFailure } from "./LoadFailure";
 
 const Report = lazy(() => import("./Report"));
+const Mindmap = lazy(() => import("./Mindmap"));
+const Subtitles = lazy(() => import("./Subtitles"));
 
 function App() {
   const index = useResource<Note[]>("/content/index.json", "json");
@@ -87,14 +89,15 @@ function Reader({ note, view, at }: { note: Note; view: string; at?: number }) {
           <div className="reader-tools" ref={setSlot} />
           {note.source && <a className="btn quiet" href={note.source} target="_blank" rel="noreferrer">来源 ↗</a>}
           {view === "report" && note.resources.markdown && <a className="btn quiet" href={note.resources.markdown} download>MD</a>}
-          <button className="btn quiet web-copy" type="button" onClick={async () => {
+          {view === "mindmap" && !note.resources.mindmap && note.resources.outline && <a className="btn quiet" href={note.resources.outline} download>下载大纲</a>}
+          <button className="btn quiet web-copy" type="button" aria-label="复制链接" onClick={async () => {
             try {
               await navigator.clipboard.writeText(location.href);
               setCopied("已复制");
             } catch {
               setCopied("可从地址栏复制");
             }
-          }}>复制链接</button>
+          }}>{icons.link}<span>复制链接</span></button>
           <span className="web-copy-status" role="status">{copied}</span>
         </div>
       </header>
@@ -102,6 +105,9 @@ function Reader({ note, view, at }: { note: Note; view: string; at?: number }) {
         <ToolsSlot value={slot}>
           <Suspense fallback={<p className="empty" role="status">正在打开笔记…</p>}>
             {active === "report" ? <Report note={note} at={at} />
+              : active === "mindmap" && note.resources.mindmap ? <Mindmap note={note} />
+              : active === "mindmap" ? <Report note={note} outline />
+              : active === "subtitles" ? <Subtitles note={note} />
               : <div className="empty"><p>这篇笔记没有该视图。</p>{available.map((option) =>
                 <a key={option} className="btn" href={itemHref(note.id, option)}>打开{views[option]}</a>)}</div>}
           </Suspense>

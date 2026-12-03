@@ -25,6 +25,7 @@ export const REPORT_TOKENS: Record<string, string> = {
   "--p-bar-to": "--report-bar-to",
   "--p-serif": "--font-serif",
   "--p-ui": "--font-ui",
+  "--p-mono": "--font-mono",
   "--p-thumb": "--scroll-thumb",
   "--p-thumb-idle": "--scroll-thumb-idle",
   "--p-backdrop": "--report-backdrop",
@@ -104,6 +105,8 @@ body { margin: 0; }
 .markdown-paper h1, .markdown-paper h2, .markdown-paper h3 { color: var(--heading); line-height: 1.26; overflow-wrap: anywhere; }
 .markdown-paper h1 { font-size: clamp(26px, 5vw, 48px); margin: 0 0 28px; }
 .markdown-paper h2 { font-size: 1.38em; margin: 1.8em 0 .55em; }
+.markdown-paper .section-time { color: var(--muted); font: .63em/1 var(--p-mono); white-space: nowrap; }
+.paper [data-current-chapter] { scroll-margin-top: 14px; }
 .markdown-paper p, .markdown-paper ul, .markdown-paper ol { max-width: 43em; margin-block: 0 1em; }
 .markdown-paper li + li { margin-top: .35em; }
 .markdown-paper a { color: var(--accent); text-underline-offset: 3px; }
@@ -437,15 +440,17 @@ const SCRIPT = `
 })();
 `;
 
-export function themeReport(html: string, vars: Record<string, string>, base?: string): string {
+export function themeReport(html: string, vars: Record<string, string>, base?: string, fonts = ""): string {
   const declarations = Object.entries(vars)
     .map(([name, value]) => `  ${name}: ${value};`)
     .join("\n");
   if (base) {
     const tag = `<base data-prometheus-web href="${new URL(base, location.href).href.replaceAll('"', '%22')}">`;
-    html = html.replace(/<head(?:\s[^>]*)?>/i, (head) => head + tag);
+    const head = /<head(?:\s[^>]*)?>/i;
+    html = head.test(html) ? html.replace(head, (opening) => opening + tag)
+      : html.replace(/^(<!doctype[^>]*>)?/i, (declaration) => declaration + tag);
   }
-  const block = `<style id="prometheus-theme">\n:root {\n${declarations}\n}\n${RULES}${base ? WEB_RULES : ""}</style>\n<script>${SCRIPT}</script>\n`;
+  const block = `<style id="prometheus-theme">\n${fonts}\n:root {\n${declarations}\n}\n${RULES}${base ? WEB_RULES : ""}</style>\n<script>${SCRIPT}</script>\n`;
   const head = html.search(/<\/head>/i);
   return head >= 0 ? html.slice(0, head) + block + html.slice(head) : block + html;
 }

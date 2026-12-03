@@ -29,3 +29,59 @@ jobs:
         run: npm --prefix app run test
       - name: Design-token lint
         run: npm --prefix app run lint:design
+
+  linux-author:
+    runs-on: ubuntu-24.04
+    env:
+      UV_PYTHON: "3.12.14"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.9"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.3"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install the author toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install --global @earendil-works/pi-coding-agent@0.85.0
+          uv sync --locked
+      - name: Generate and export fixtures without model credentials
+        run: |
+          uv run prometheus generate 'https://youtu.be/dQw4w9WgXcQ' --data-dir "$RUNNER_TEMP/知识 库" --no-figures
+          uv run prometheus export-web --data-dir "$RUNNER_TEMP/知识 库" --out "$RUNNER_TEMP/发布 内容"
+          uv run pytest backend/tests/library/test_web_export.py backend/tests/report/test_pi_run.py backend/tests/fake -q
+        env:
+          PROMETHEUS_FAKE: "1"
+      - name: Validate the exported files with the Web content builder
+        run: |
+          npm --prefix app ci
+          node --input-type=module -e 'import { buildContent } from "./app/scripts/build-content.mjs"; await buildContent({ root: process.argv[1], check: true })' "$RUNNER_TEMP/发布 内容"
+      - name: Resolve native binaries from PATH
+        run: |
+          pi --version
+          uv run python -c 'from prometheus.runtime import resolve; print(resolve(None))'
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.3"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm --prefix app ci
+      - name: Install Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+      - run: npm --prefix app run e2e:web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-test-results
+          path: app/test-results/web

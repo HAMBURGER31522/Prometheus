@@ -54,7 +54,10 @@ def test_a_contained_program_writes_in_its_folder_but_cannot_delete_or_write_any
 
 
 def test_stdin_and_stdout_pass_through(tmp_path):
-    result = _contained(tmp_path, "$text = [Console]::In.ReadToEnd(); Write-Output ('got ' + $text.Trim())",
+    script = ("[Console]::InputEncoding = [Text.UTF8Encoding]::new($false); "
+              "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); "
+              "$text = [Console]::In.ReadToEnd(); Write-Output ('got ' + $text.Trim())")
+    result = _contained(tmp_path, script,
                         input="你好".encode(), timeout=120)
     assert result.returncode == 0 and "got 你好" in result.stdout.decode("utf-8", "replace")
 

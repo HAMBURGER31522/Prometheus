@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -20,10 +21,12 @@ from video_report_agent.pi import PiRunner
 
 PLATFORM_LABELS = {"bilibili": "Bilibili", "youtube": "YouTube"}
 
-WINDOWS_PROMPT = (
+SHELL_PROMPT = (
     "本机为 Windows，命令工具是 PowerShell；运行 Python 用"
     " `& $env:VIDEO_REPORT_PYTHON script.py`；脚本和中间文件只写在当前工作区。"
-    "报告一律用简体中文撰写，专有名词和术语可以保留原文。"
+    if sys.platform == "win32" else
+    '本机为 Linux，命令工具是 Bash；运行 Python 用 `"$VIDEO_REPORT_PYTHON" script.py`；'
+    "脚本和中间文件只写在当前工作区。"
 )
 FIGURES_PROMPT = "另读 figures.md，按其中规则使用 frames/ 里的候选帧。"
 
@@ -68,8 +71,9 @@ def build_runner_kwargs(row: dict, settings: dict, node_exe: str, pi_cli: str, *
         "api_key": llm.get("api_key") or None,
         "thinking": llm.get("thinking") or "low",
         "timeout": pi_timeout_seconds(row.get("duration_s") or 0.0),
-        "tools": "read,write,edit,powershell",
-        "extra_prompt": WINDOWS_PROMPT + STANDARD_DEPTH_PROMPT + (FIGURES_PROMPT if figures_on else ""),
+        "tools": pi_run.REPORT_TOOLS,
+        "extra_prompt": (SHELL_PROMPT + "报告一律用简体中文撰写，专有名词和术语可以保留原文。"
+                         + STANDARD_DEPTH_PROMPT + (FIGURES_PROMPT if figures_on else "")),
         "extra_files": extra_files or None,
         "command_prefix": [node_exe, pi_cli],
     }

@@ -4,9 +4,15 @@ import { defineConfig } from "@playwright/test";
 // on 8765 and Vite on 1420 in E2E mode. One worker: the tests share the backend.
 export default defineConfig({
   testDir: "./e2e",
+  outputDir: "./test-results/desktop",
   workers: 1,
   timeout: 60_000,
-  use: { baseURL: "http://localhost:1420", trace: "off", viewport: { width: 1280, height: 800 } },
+  use: {
+    baseURL: "http://localhost:1420",
+    channel: process.env.PROMETHEUS_BROWSER_CHANNEL || undefined,
+    trace: "off",
+    viewport: { width: 1280, height: 800 },
+  },
   webServer: [
     {
       command: "node scripts/e2e-backend.mjs",

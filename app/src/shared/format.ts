@@ -29,6 +29,20 @@ export function momentLink(platform: string, videoId: string, seconds: number): 
   return `https://www.youtube.com/watch?v=${videoId}&t=${at}s`;
 }
 
+export function videoMoment(source: string | undefined, seconds: number): string | undefined {
+  if (!source) return;
+  const url = new URL(source);
+  if (["www.bilibili.com", "bilibili.com", "m.bilibili.com"].includes(url.hostname)) {
+    const id = /^\/video\/(BV[a-zA-Z0-9]+)\/?$/.exec(url.pathname)?.[1];
+    if (id) return momentLink("bilibili", `${id}?p=${url.searchParams.get("p") ?? 1}`, seconds);
+  }
+  if (["www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"].includes(url.hostname)) {
+    const id = url.pathname === "/watch" ? url.searchParams.get("v")
+      : /^\/(?:shorts\/|live\/)?([a-zA-Z0-9_-]{11})\/?$/.exec(url.pathname)?.[1];
+    if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return momentLink("youtube", id, seconds);
+  }
+}
+
 const SOURCES: Record<string, string> = {
   "youtube-subtitles": "YouTube 人工字幕",
   bcut: "必剪",

@@ -8,13 +8,14 @@ import { reportThemeVars, themeReport } from "./theme";
 
 type TocItem = { id: string; title: string };
 
-export function ReportReader({ text, at, coverage, onMoment, openExternal, base }: {
+export function ReportReader({ text, at, coverage, onMoment, openExternal, base, label = "精读报告" }: {
   text: string;
   at?: number;
   coverage?: Coverage | null;
   onMoment?: (seconds: number) => void;
   openExternal?: (href: string) => void;
   base?: string;
+  label?: string;
 }) {
   const [toc, setToc] = useState<TocItem[]>([]);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -22,7 +23,11 @@ export function ReportReader({ text, at, coverage, onMoment, openExternal, base 
   const html = useMemo(() => {
     const style = getComputedStyle(document.documentElement);
     const vars = reportThemeVars((token) => style.getPropertyValue(token).trim());
-    return themeReport(text, vars, base);
+    const fonts = base ? Array.from(document.styleSheets)
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter((rule) => rule.type === CSSRule.FONT_FACE_RULE)
+      .map((rule) => rule.cssText).join("\n") : "";
+    return themeReport(text, vars, base, fonts);
   }, [text, base]);
 
   const send = (message: object) => frame.current?.contentWindow?.postMessage(message, "*");
@@ -58,7 +63,7 @@ export function ReportReader({ text, at, coverage, onMoment, openExternal, base 
         {coverage && <CoverageMenu coverage={coverage} onMoment={onMoment} />}
         <ZoomControls shortcuts={!base} />
       </ReaderTools>
-      <iframe ref={frame} className="report-frame" title="精读报告"
+      <iframe ref={frame} className="report-frame" title={label}
         sandbox={base ? "allow-scripts allow-popups allow-popups-to-escape-sandbox" : "allow-scripts allow-popups"}
         srcDoc={html} />
     </>

@@ -41,9 +41,10 @@ export const report = (page: Page) => page.frameLocator('iframe[title="精读报
 
 /** Evaluate inside the report frame (srcdoc, sandboxed). */
 export async function inReport<T>(page: Page, fn: () => T): Promise<T> {
-  // Right after opening an item (or a reload) the srcdoc frame may not be attached yet.
-  await expect.poll(() => page.frames().some((f) => f.url() === "about:srcdoc"), { timeout: 10_000 }).toBe(true);
-  const frame = page.frames().find((f) => f.url() === "about:srcdoc");
+  // Identify the sandbox by its owning element. Browser versions expose different URLs for srcdoc.
+  await report(page).locator("h1").waitFor();
+  const host = await page.locator('iframe[title="精读报告"]').elementHandle();
+  const frame = await host.contentFrame();
   if (!frame) throw new Error("report frame not found");
   return frame.evaluate(fn);
 }

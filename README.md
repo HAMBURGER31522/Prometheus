@@ -5,12 +5,211 @@
 <p align="center"><b>把 B 站、YouTube 视频变成能长期查阅的个人知识库。</b></p>
 
 <p align="center">
-  <a href="https://github.com/HAMBURGER31522/Prometheus/releases/latest">下载安装包</a> ·
-  <a href="#上手五步">上手五步</a> ·
-  <a href="#接入模型">接入模型</a> ·
-  <a href="#整条流程">整条流程</a> ·
-  <a href="#常见问题">常见问题</a>
+  <a href="https://prometheus-web.cake-muscle.workers.dev/#/library">线上阅读（临时预览）</a> ·
+  <a href="#发一篇笔记">发一篇笔记</a> ·
+  <a href="#部署网站">部署网站</a> ·
+  <a href="#linux-生成与导出">Linux 生成</a> ·
+  <a href="#windows-桌面">Windows 桌面</a>
 </p>
+
+Prometheus Web 是公开的学习笔记库。人可以在手机、平板和电脑上读精读、打开导图、查双语字幕。Dot、Hark 等能写 Git 的 Agent 可以直接提交笔记，也能从站点的 `/llms.txt` 读回成品。发布后的阅读由 Cloudflare 提供，生成机可以关机。
+
+> 上方链接是 2026-12-03 的 Cloudflare 临时验收站，临时账号自创建起 60 分钟内有效。生产阅读域名待仓库所有者绑定。 [Cloudflare 临时账号文档](https://developers.cloudflare.com/workers/platform/claim-deployments/)
+
+![Prometheus Web 知识库](.github/assets/web/desktop-library.png)
+
+## 发一篇笔记
+
+在 GitHub 找到 `Prometheus_web` 分支。从站点的 `/llms.txt` 打开 `/content/index.json`，先按 `source` 查重。B 站同一个 BV 的 `p=1` 与 `p=2` 是两个来源。已有条目沿用原 ID，标题、分类和内容都可原地修改。选一个易读的 ASCII 小写 ID，用字母、数字和单个连字符组成。
+
+最小投稿是一篇笔记目录中的两个文件。以下例子可直接用 [仓库里的示例](content/three-pockets/) 对照。没有视频来源时省略 `source`。
+
+```text
+content/reading-note/
+  entry.json
+  summary.md
+```
+
+`entry.json`
+
+```json
+{
+  "title": "三个口袋里的钱如何流动",
+  "date": "2026-12-02",
+  "category": "经济学",
+  "tags": ["财政", "分配"]
+}
+```
+
+`summary.md`
+
+```markdown
+# 三个口袋里的钱如何流动
+
+把付款方、收款方和记录期间写在一起，就能沿着一笔支出找到另一方的收入。
+
+## 00:08 沿着一笔支出读账
+
+一家小店给员工发工资，企业支出与家庭收入同时增加。
+```
+
+`title` 和有效的 `YYYY-MM-DD` 日期必填。可选字段有 `category`、字符串数组 `tags`、`description`、HTTPS `source`、`uploader` 和非负秒数 `duration_s`。分类默认「未分类」。摘要未填时取 Markdown 正文开头供搜索。给章节写上 `## 00:08 章节标题` 可以从带真实秒数的导图节点定位过去。
+
+完整投稿可按需增加以下文件。保留本篇已有的文件和 ID，一次只提交相关条目。
+
+```text
+content/<id>/
+  entry.json
+  summary.md
+  report.html
+  assets/
+    资金 流向.svg
+  mindmap.json
+  mindmap.md
+  segments.json
+  segments.raw.json
+  subtitles.srt
+  subtitles.txt
+  coverage.json
+```
+
+| 成品 | 投稿约定 |
+| --- | --- |
+| 精读 | Markdown 支持中文、表格、代码、图注和本篇相对配图。带空格的文件写作 `![图注](<assets/资金 流向.svg>)`。Markdown 原始 HTML 会被转义。旧库可以提交自包含的 `report.html`。同时有 HTML 和 MD 时，精读优先 HTML，并提供 Markdown 下载。 |
+| 导图 | `mindmap.json` 用 `{title, root}`，节点含 `type`、`label`、`children`，可以附 `summary`、`detail` 和真实的秒数 `time`。只有 `mindmap.md` 时打开大纲阅读。 |
+| 字幕 | `segments.json` 是 `[{"start":0,"end":2,"text":"Hello","zh":"你好"}]`，时间单位为秒。已有 SRT/TXT 文件优先下载。只交 SRT 也有时间行，只交 TXT 可读纯文本。没有 `segments.raw.json` 时隐藏原始识别开关。 |
+| 要点和配图 | `coverage.json` 沿用完整精读的 PDC 覆盖统计，要点起止时间为毫秒。配图放进本篇 `assets/`，嵌入报告的图也可保留。 |
+
+至少交一种可读成果。只补字幕的 Git diff 可以只有一个文件。
+
+```diff
+diff --git a/content/reading-note/segments.json b/content/reading-note/segments.json
+new file mode 100644
+--- /dev/null
++++ b/content/reading-note/segments.json
+@@ -0,0 +1,3 @@
++[
++  {"start": 8, "end": 12, "text": "A business pays wages.", "zh": "企业发放工资。"}
++]
+```
+
+有终端时从仓库根目录运行。用 GitHub 文件编辑工具的 Agent 可以直接提交，Workers Builds 会运行同一套内容检查。
+
+```bash
+git switch Prometheus_web
+npm --prefix app ci
+npm --prefix app run check:content
+npm --prefix app run build:web
+git add -- content/reading-note
+git commit -m "docs(content): publish reading note"
+git push origin HEAD:Prometheus_web
+```
+
+推送后在 Workers Builds 确认目标提交成功，再用普通 HTTP GET 在 `/content/index.json` 找到条目的 `href` 和资源表，打开生产域名加 `href` 检查本次新增内容。只有读到了更新，才向委托人报告已发布，并交付阅读链接与 Git SHA。遇到远端新提交，先同步再提交。修改同一篇时保留双方内容供核对。撤回一篇须在 Git 删除整个 `content/<id>/` 后重新发布，站点的索引随构建更新。
+
+> 把这段视频整理进我的 Prometheus 学习库。先按来源查重，再用 Markdown 交总结，补上已有的字幕、导图和配图。保留真实时间码。推送后给我本篇阅读链接、提交号和上线状态。
+
+## 部署网站
+
+本地使用 Node.js 22.23.3，在仓库根目录构建和预览。打开 [本地知识库](http://127.0.0.1:8787/#/library)。
+
+```bash
+npm --prefix app ci
+npm --prefix app run build:web
+npm --prefix app run preview:web -- --port 8787
+```
+
+在 Cloudflare 创建或选择名为 `prometheus-web` 的 Worker，在 **Settings → Build** 连接 GitHub 仓库。
+
+| Workers Builds 设置 | 值 |
+| --- | --- |
+| 生产分支 | `Prometheus_web` |
+| 根目录 | `app` |
+| 构建命令 | `npm run build:web` |
+| 发布命令 | `npx wrangler deploy` |
+| 跟踪路径 | `content/**` 与 `app/**`，相对于仓库根目录 |
+| Node 版本 | 构建环境变量 `NODE_VERSION=22.23.3` |
+
+`app/wrangler.jsonc` 指向 `app/dist-web`，由 Cloudflare 同源提供页面和静态文件。可在 **Settings → Domains & Routes** 绑定自定义域名。发布失败时原线上版本仍可读。需要回滚时，在 `Prometheus_web` 对发布提交执行 `git revert <sha>`，推送后在同一链接核对正文。单文件上限 25 MiB。大图可拆进 `assets/`，构建日志会指出超限文件。 [静态资源](https://developers.cloudflare.com/workers/static-assets/) · [Workers Builds 设置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
+Web 验收使用 `npm --prefix app run e2e:web`。首次运行前在 `app` 中执行 `npx playwright install chromium`。验收服务器仅提供本地 Wrangler 静态资源，额外的旧报告和长字幕测试数据放在独立的临时目录。 [八项视觉复审与发布证据](WEB_REVIEW.md)
+
+## Linux 生成与导出
+
+适用的首个组合是 x86_64 Linux、Python 3.12、uv 0.12.9、Node 22.23.3、Pi 0.85.0 和系统 ffmpeg/ffprobe。使用普通用户和专用数据目录。Pi 以该用户的权限运行，脚本在条目的工作目录执行。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ffmpeg
+npm install --global @earendil-works/pi-coding-agent@0.85.0
+uv sync --locked
+pi --version
+uv run prometheus generate --help
+```
+
+以下示例保存一份 DeepSeek 模型配置，使用必剪作为云转写来源。有可用 YouTube 人工字幕时流水线会优先使用人工字幕。必剪无法转写时会尝试已有的本地转写。模型 Key 只输入到生成机并保存在它的数据目录中。
+
+```bash
+export PROMETHEUS_DATA_DIR="$HOME/Prometheus 知识库"
+umask 077
+read -rsp 'DeepSeek API key ' PROMETHEUS_MODEL_KEY
+export PROMETHEUS_MODEL_KEY
+uv run python - <<'PY'
+import os
+from pathlib import Path
+from prometheus import paths
+from prometheus.settings import store
+
+root = Path(os.environ["PROMETHEUS_DATA_DIR"])
+paths.init_data_dir(root)
+settings = store.load(root)
+profile = settings["llm_profiles"]["items"][0]
+profile.update(kind="deepseek", model="deepseek-flash", agent="pi", access="key",
+               api_key=os.environ["PROMETHEUS_MODEL_KEY"])
+settings["llm_profiles"]["active"] = profile["id"]
+settings["asr"]["backend"] = "cloud"
+store.save(root, settings)
+PY
+unset PROMETHEUS_MODEL_KEY
+
+uv run prometheus generate "$VIDEO_URL" --data-dir "$PROMETHEUS_DATA_DIR" \
+  --outputs report subtitles mindmap --depth standard --no-figures
+uv run prometheus export-web --data-dir "$PROMETHEUS_DATA_DIR" --out "$PWD/content" --id "$ITEM_ID"
+npm --prefix app run check:content
+```
+
+`VIDEO_URL` 填本次视频链接，`ITEM_ID` 填生成命令打印的 ID。可选 `--depth full`、`--figures` 或 `--outputs subtitles`。导图依赖精读，生成导图时同时选择 `report` 和 `mindmap`。失败后的 `--retry` 重试原任务。导出只读 PDC 文件，用 `--id` 定向选择，省略时批量导出。在已有条目补一种产物时可用 `export-web --outputs subtitles`，其他条目无需改动。
+
+| PDC 位置 | 公开输出 |
+| --- | --- |
+| 根目录 `index.json` | 每篇的 `entry.json`，保留 ID、日期、分类、来源 |
+| 条目目录 `精读.html`、`精读.md` | `report.html`、`summary.md`。只有 HTML 时导出 Markdown 文本副本 |
+| 条目目录 `思维导图.md`、`字幕.srt`、`字幕.txt` | `mindmap.md`、`subtitles.srt`、`subtitles.txt` |
+| `.prometheus/cache/<id>/` 内选定文件 | `mindmap.json`、`segments.json`、可选 `segments.raw.json` 和 `coverage.json` |
+
+需要复现无凭据验收时，把下面两个目录放在临时位置。假流水线数据仅用于测试。
+
+```bash
+scratch="$(mktemp -d)"
+PROMETHEUS_FAKE=1 uv run prometheus generate 'https://youtu.be/dQw4w9WgXcQ' \
+  --data-dir "$scratch/知识 库" --no-figures
+uv run prometheus export-web --data-dir "$scratch/知识 库" --out "$scratch/发布 内容"
+```
+
+Linux 的真实视频下载、Pi 模型调用和生成质量待有凭据的主机验收。Codex CLI、Claude Code、离线转写模型和 GPU 加速沿用下文 Windows 桌面说明。Linux 首条生成路径使用 Pi。
+
+## Web 与生成技术栈
+
+| 层 | 版本和用途 | 运行位置 | 必选性 |
+| --- | --- | --- | --- |
+| 阅读器 | React 19.3.0、TypeScript 7.0.2、CSS、Noto Serif SC 600。React Flow 12.12.0 导图，TanStack Virtual 3.14.13 字幕 | 浏览器 | 打开网站即可使用 |
+| 内容构建 | Node 22.23.3、Vite 8.3.1、markdown-it 15.0.3 | 本地或 Workers Builds | 每次发布 |
+| 内容版本 | Git 和 GitHub，`Prometheus_web` 分支中的 `content/<id>/` | GitHub | 投稿和撤回 |
+| 托管 | Wrangler 4.170.0、Workers Static Assets | Cloudflare | 站点发布与静态读取 |
+| Linux 作者工具 | Python 3.12、uv 0.12.9、Pi 0.85.0、VRA、yt-dlp 2026.8.19、ffmpeg、SQLite 和 PDC | 生成主机 | 按需生成和导出。写作、纠错和导图会调用配置的模型 |
+| Windows 桌面 | Tauri 2、Rust、WebView2 和 FastAPI | Windows | 可选安装，拥有桌面控制台和本机生成 |
+
+## Windows 桌面
 
 Windows 桌面软件。粘贴一个视频链接，得到一篇带配图的**精读报告**、一张能跳回视频时刻的**思维导图**、一份纠过错的**字幕**，按分类自动放进你自己电脑上的一个普通文件夹。文件夹同时为人和 AI 准备了两套读法（见[知识库：PDC 式存储](#知识库pdc-式存储)），以后可以直接交给别的 AI 去读、去问。
 
@@ -349,7 +548,8 @@ Prometheus 知识库\
 
 ## 隐私与安全
 
-- 视频、转写、精读、导图、字幕都只存在你的电脑上；只有你配置的大模型接口（和你选的云端转写）会收到内容。
+- Web 站点公开阅读。仅把要公开的笔记成品放进 Git，模型 Key、视频原文件、日志和 `.prometheus` 内部文件留在作者机。
+- Windows 桌面生成的产物保存在本机数据目录。你配置的大模型接口和选用的云端转写会收到各自处理的内容。
 - API Key 只保存在本机数据目录的设置文件里（明文，和 VRA 的 `.env` 做法一致），界面上只显示掩码。
 - 后台只监听 127.0.0.1，每次启动生成随机令牌，别的程序和网页调不了它。
 - 写作 Agent 在 Windows 低完整性级别下运行，只能写本次的工作目录和它自己的配置目录，删不掉、改不了你的其他文件；也读不到你自己装的 Codex、Claude Code 的配置。
@@ -357,11 +557,13 @@ Prometheus 知识库\
 ## 从源码构建
 
 ```
-app/                桌面端
+app/                Web 与桌面端
+  src/web/          知识库、静态 hash 路由和 Web 阅读入口
   src/features/     按功能分：console（控制台）、report（精读）、mindmap（导图）、subtitle（字幕）、settings（设置）
   src/shared/       几个页面共用的：侧栏、阅读页框架、接口、设计令牌
   src-tauri/        Tauri 外壳（Rust）
   e2e/              Playwright 端到端测试
+  web-e2e/          Wrangler 静态站端到端测试和各视口复审
   scripts/          假流水线后端、设计令牌 lint、截图（screenshots/）、安装版实测驱动（acceptance/）
 backend/
   src/prometheus/   Python 后台，按功能分：ingest（链接与下载）、transcribe、report、figures、mindmap、subtitle、
@@ -369,6 +571,7 @@ backend/
   tests/            和 src 一一对应的子目录；fixtures/ 是假流水线用的样本
 vendor/             video-report-agent（git subtree，保留上游历史）
 scripts/            打包（package.ps1）、安装版实测（acceptance/）、转写 / 精读 / 导图评测
+content/            公开笔记成品，每篇一个稳定 ID
 ```
 
 需要 Python 3.12（用 [uv](https://docs.astral.sh/uv/) 管理）、Node 22、Rust（Tauri 2）、ffmpeg。

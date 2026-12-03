@@ -23,5 +23,8 @@ dependencies = [
 [tool.uv.sources]
 video-report-agent = { workspace = true }
 
+[project.scripts]
+prometheus = "prometheus.cli:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/prometheus"]

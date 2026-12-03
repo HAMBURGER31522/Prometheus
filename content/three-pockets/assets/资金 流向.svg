@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="242" viewBox="0 0 760 242" role="img" aria-labelledby="title">
+  <title id="title">企业、家庭、公共部门之间的资金流</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#845929"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="240" rx="12" fill="#efe6d2" stroke="#d9caac"/>
+  <g fill="none" stroke="#845929" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M203 71h98"/>
+    <path d="M300 111h-98"/>
+    <path d="M459 91h98"/>
+    <path d="M633 131v56H127v-56"/>
+  </g>
+  <g stroke="#cbbb9d">
+    <rect x="52" y="52" width="150" height="78" rx="9" fill="#f5efe2"/>
+    <rect x="305" y="52" width="150" height="78" rx="9" fill="#f5efe2"/>
+    <rect x="558" y="52" width="150" height="78" rx="9" fill="#e5ebde"/>
+  </g>
+  <g text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">
+    <g fill="#2a2f35" font-size="24" font-weight="600">
+      <text x="127" y="91">企业</text><text x="380" y="91">家庭</text><text x="633" y="91">公共部门</text>
+    </g>
+    <g fill="#644b30" font-size="16">
+      <text x="254" y="53">工资</text><text x="254" y="130">消费</text>
+      <text x="506" y="73">税费</text><text x="380" y="212">采购与公共支出</text>
+    </g>
+  </g>
+</svg>

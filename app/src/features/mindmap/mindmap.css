@@ -1,5 +1,6 @@
 .mind-reason { margin-top: 10px; font-size: 13px; }
 .mindmap { position: absolute; inset: 0; }
+.mind-canvas { position: absolute; inset: 0; }
 .mindmap .react-flow { background: var(--window); }
 .mind-dots { --xy-background-pattern-color-props: var(--map-dots); }
 .mind-edge path, .mindmap .react-flow__edge-path { stroke: var(--map-edge); stroke-width: 1.4; }
@@ -57,3 +58,4 @@
 .mind-panel p { margin: 0; color: var(--ink-2); }
 .mind-panel .mind-panel-detail { color: var(--ink); line-height: 1.7; }
 .mind-panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mind-panel-head { width: 100%; display: flex; align-items: center; justify-content: space-between; }
